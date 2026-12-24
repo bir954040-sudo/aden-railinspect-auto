@@ -1,4 +1,5 @@
 import {
+  FileScan,
   FileSpreadsheet,
   FileText,
   History,
@@ -19,6 +20,7 @@ interface HeaderBarProps {
   assetCount: number;
   assetSource: string;
   historyCount: number;
+  onOpenDiary: () => void;
   onOpenExcel: () => void;
   onOpenHistory: () => void;
   onOpenExport: () => void;
@@ -32,6 +34,7 @@ export function HeaderBar({
   assetCount,
   assetSource,
   historyCount,
+  onOpenDiary,
   onOpenExcel,
   onOpenHistory,
   onOpenExport,
@@ -117,6 +120,18 @@ export function HeaderBar({
             >
               <Languages className="w-3.5 h-3.5" />
               <span>{lang === 'en' ? 'EN / हिं' : 'हिं / EN'}</span>
+            </button>
+
+            {/* Diary Photo / Document Add Button */}
+            <button
+              id="open-diary-btn"
+              type="button"
+              onClick={onOpenDiary}
+              title={t.diaryScan}
+              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-violet-600 hover:bg-violet-500 text-white transition cursor-pointer shadow-sm"
+            >
+              <FileScan className="w-3.5 h-3.5 text-amber-200" />
+              <span className="hidden md:inline">{t.diaryScan}</span>
             </button>
 
             {/* Excel Register Button */}

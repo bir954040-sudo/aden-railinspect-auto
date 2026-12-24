@@ -59,6 +59,7 @@ export const UI_TEXT: Record<LanguageMode, Record<string, string>> = {
     activeLineOnly: 'Active Line Only',
     whatsappShare: 'Copy for WhatsApp',
     downloadPdf: 'Download 6-Color A4 PDF',
+    diaryScan: 'Diary Scan / Doc',
   },
   hi: {
     appTitle: 'ADEN रेल-इंस्पेक्ट ऑटो',
@@ -118,5 +119,6 @@ export const UI_TEXT: Record<LanguageMode, Record<string, string>> = {
     activeLineOnly: 'केवल सक्रिय लाइन',
     whatsappShare: 'व्हाट्सएप कॉपी',
     downloadPdf: '6-रंग A4 PDF डाउनलोड',
+    diaryScan: 'डायरी स्कैन / डॉक',
   },
 };

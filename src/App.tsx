@@ -1,6 +1,7 @@
 import { CheckCircle2 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AssetPanel } from './components/AssetPanel';
+import { DiaryPhotoModal } from './components/DiaryPhotoModal';
 import { EntryWorkbench } from './components/EntryWorkbench';
 import { ExcelModal } from './components/ExcelModal';
 import { HeaderBar } from './components/HeaderBar';
@@ -242,6 +243,7 @@ export function App() {
   const [editingPoint, setEditingPoint] = useState<InspectionPoint | null>(null);
 
   // Modals & toast
+  const [showDiaryModal, setShowDiaryModal] = useState(false);
   const [showExcelModal, setShowExcelModal] = useState(false);
   const [showHistoryModal, setShowHistoryModal] = useState(false);
   const [showExportModal, setShowExportModal] = useState(false);
@@ -683,6 +685,22 @@ export function App() {
     notify(`Indexed ${db.records.length.toLocaleString()} records from ${db.source}`);
   };
 
+  const handleImportDiaryPoints = (incoming: InspectionPoint[]) => {
+    setAllLines((prev) => {
+      const next = { ...prev };
+      for (const pt of incoming) {
+        next[pt.line] = renumber([...(next[pt.line] || []), pt]);
+      }
+      return next;
+    });
+    const firstLine = incoming[0]?.line;
+    if (firstLine) {
+      setActiveLine(firstLine);
+      setTargetLine(firstLine);
+    }
+    notify(`Added ${incoming.length} official point(s) from Diary Scan!`);
+  };
+
   return (
     <div className="min-h-screen flex flex-col pb-24">
       <HeaderBar
@@ -693,6 +711,7 @@ export function App() {
         assetCount={assetDb.records.length}
         assetSource={assetDb.source}
         historyCount={history.length}
+        onOpenDiary={() => setShowDiaryModal(true)}
         onOpenExcel={() => setShowExcelModal(true)}
         onOpenHistory={() => setShowHistoryModal(true)}
         onOpenExport={() => setShowExportModal(true)}
@@ -717,6 +736,7 @@ export function App() {
           lang={lang}
           theme={theme}
           onAutoFill={handleAutoFill}
+          onOpenDiary={() => setShowDiaryModal(true)}
           pendingPrevious={pendingPrevious}
           onCarryForward={handleCarryForward}
           onCarryForwardAll={handleCarryForwardAll}
@@ -806,6 +826,17 @@ export function App() {
       />
 
       {/* Modals */}
+      {showDiaryModal && (
+        <DiaryPhotoModal
+          activeLine={activeLine}
+          header={header}
+          lang={lang}
+          onImportPoints={handleImportDiaryPoints}
+          onClose={() => setShowDiaryModal(false)}
+          onNotify={notify}
+        />
+      )}
+
       {showExcelModal && (
         <ExcelModal
           assetDb={assetDb}

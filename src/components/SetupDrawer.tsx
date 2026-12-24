@@ -3,6 +3,7 @@ import {
   ArrowRight,
   ChevronDown,
   ChevronUp,
+  FileScan,
   Sparkles,
   Train,
   Users,
@@ -27,6 +28,7 @@ interface SetupDrawerProps {
   lang: LanguageMode;
   theme: ThemeMode;
   onAutoFill: () => void;
+  onOpenDiary: () => void;
   pendingPrevious: InspectionPoint[];
   onCarryForward: (pt: InspectionPoint) => void;
   onCarryForwardAll: () => void;
@@ -39,6 +41,7 @@ export function SetupDrawer({
   lang,
   theme,
   onAutoFill,
+  onOpenDiary,
   pendingPrevious,
   onCarryForward,
   onCarryForwardAll,
@@ -129,6 +132,19 @@ export function SetupDrawer({
               <Users className="w-3.5 h-3.5" />
               <span>{lang === 'hi' ? 'सेक्शन/स्टाफ' : 'Section & Staff'}</span>
               {expanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+            </button>
+
+            <button
+              id="setup-diary-btn"
+              type="button"
+              onClick={onOpenDiary}
+              className="px-3.5 py-2 rounded-xl text-xs font-extrabold text-white shadow-md hover:brightness-110 active:scale-95 transition cursor-pointer flex items-center gap-1.5"
+              style={{
+                background: 'linear-gradient(135deg, #5b21b6 0%, #7c3aed 100%)',
+              }}
+            >
+              <FileScan className="w-4 h-4 text-amber-300" />
+              <span>{t.diaryScan}</span>
             </button>
 
             <button

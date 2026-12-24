@@ -91,11 +91,14 @@ export function fillTemplatePlaceholders(
   let out = templateText;
   const kmClean = (params.km || '____').replace(/^Km\s*/i, '').trim();
   const kmEndClean = params.kmEnd ? params.kmEnd.replace(/^Km\s*/i, '').trim() : '';
+  const hasAssetPrefix = /^(Point|Bridge|LC|SEJ|LWR|Curve|GJ|OHE|Sand Hump)/i.test(kmClean);
 
   if (out.includes('Km [Km] to [Km]')) {
-    out = out.replace('Km [Km] to [Km]', `Km ${kmClean} to ${kmEndClean || kmClean}`);
+    out = out.replace('Km [Km] to [Km]', hasAssetPrefix ? `${kmClean} to ${kmEndClean || kmClean}` : `Km ${kmClean} to ${kmEndClean || kmClean}`);
   } else if (kmEndClean && out.includes('Km [Km]')) {
-    out = out.replace('Km [Km]', `Km ${kmClean} to ${kmEndClean}`);
+    out = out.replace('Km [Km]', hasAssetPrefix ? `${kmClean} to ${kmEndClean}` : `Km ${kmClean} to ${kmEndClean}`);
+  } else if (hasAssetPrefix && out.includes('Km [Km]')) {
+    out = out.replace('Km [Km]', kmClean);
   }
 
   out = out

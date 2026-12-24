@@ -113,10 +113,15 @@ export function parseVoiceTranscript(raw: string, fallbackKm = '1498/2'): VoiceP
 
   // Match to known TMS deficiency template
   let matchedTemplate: DeficiencyTemplate | undefined;
-  for (const rule of KEYWORD_MAP) {
-    if (rule.keywords.some((kw) => lower.includes(kw))) {
-      matchedTemplate = TMS_DEFICIENCIES.find((t) => t.id === rule.templateId);
-      if (matchedTemplate) break;
+  if (pointNo && (lower.includes('packing') || lower.includes('loose') || lower.includes('पैकिंग'))) {
+    matchedTemplate = TMS_DEFICIENCIES.find((t) => t.id === 44);
+  }
+  if (!matchedTemplate) {
+    for (const rule of KEYWORD_MAP) {
+      if (rule.keywords.some((kw) => lower.includes(kw))) {
+        matchedTemplate = TMS_DEFICIENCIES.find((t) => t.id === rule.templateId);
+        if (matchedTemplate) break;
+      }
     }
   }
 
