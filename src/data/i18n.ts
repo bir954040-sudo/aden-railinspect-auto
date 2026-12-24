@@ -2,7 +2,7 @@ import type { LanguageMode } from '../types';
 
 export const UI_TEXT: Record<LanguageMode, Record<string, string>> = {
   en: {
-    appTitle: 'ADEN RailInspect Auto',
+    appTitle: 'Inspection Note',
     appSub: 'Northern Railway · Delhi Division · ADEN/TKD · MTJ–OKA',
     daylight: 'Day',
     sunlight: 'Sun',
@@ -62,7 +62,7 @@ export const UI_TEXT: Record<LanguageMode, Record<string, string>> = {
     diaryScan: 'Diary Scan / Doc',
   },
   hi: {
-    appTitle: 'ADEN रेल-इंस्पेक्ट ऑटो',
+    appTitle: 'इंस्पेक्शन नोट',
     appSub: 'उत्तर रेलवे · दिल्ली मंडल · ADEN/TKD · MTJ–OKA',
     daylight: 'दिन',
     sunlight: 'धूप',

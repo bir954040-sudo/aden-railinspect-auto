@@ -295,7 +295,7 @@ export function exportInspectionPdf(params: {
     doc.setFontSize(7);
     doc.setTextColor(100, 116, 139);
     doc.text(
-      `ADEN RailInspect Auto · Generated ${new Date().toLocaleDateString('en-IN')} · IRPWM Compliant`,
+      `Inspection Note · Generated ${new Date().toLocaleDateString('en-IN')} · IRPWM Compliant`,
       10,
       pageH - 7
     );

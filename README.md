@@ -1,12 +1,12 @@
-# ADEN RailInspect Auto — Indian Railways P-Way Inspection Auto-Filler
+# इंस्पेक्शन नोट (Inspection Note) — Indian Railways P-Way Inspection Auto-Filler
 
-Mobile-first inspection app built specifically for **ADEN/TKD, Delhi Division, Northern Railway (MTJ–OKA, Km 1479–1518)**.
+Mobile-first inspection app built specifically for **ADEN/TKD, Delhi Division, Northern Railway (JNC–PWL / MTJ–OKA)**.
 
 ## Download & Install Android APK
 1. Go to the **Releases** tab on this GitHub repo (or download `ADEN-RailInspect-Auto.apk` from the latest release).
 2. Tap `ADEN-RailInspect-Auto.apk` on your Android phone.
 3. Allow **"Install from this source" / Unknown sources** if Android prompts.
-4. Open **ADEN RailInspect Auto** — all 6,130 real TKD Excel asset records and 120 official TMS templates work **100% offline**!
+4. Open **इंस्पेक्शन नोट** — all 6,130 real TKD Excel asset records and 620 official TMS notes work **100% offline**!
 
 ## Features
 - **17-Sheet Asset Register Engine (SheetJS)**: Pre-loaded with 6,130 real records from `New_AssetRegister_TKD.xlsx` + upload updated Excel files offline.

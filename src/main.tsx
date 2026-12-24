@@ -55,7 +55,7 @@ class ErrorBoundary extends Component<{ children: ReactNode }, ErrorBoundaryStat
             }}
           >
             <h1 style={{ fontSize: '18px', fontWeight: 800, color: '#0f2952', margin: '0 0 8px' }}>
-              ADEN RailInspect Auto — Recovery
+              इंस्पेक्शन नोट — Recovery
             </h1>
             <p style={{ fontSize: '13px', color: '#334155', margin: '0 0 12px', lineHeight: 1.5 }}>
               ऐप लोड करने में समस्या आई। नीचे दिए बटन से कैश रीसेट करके फिर से शुरू करें।

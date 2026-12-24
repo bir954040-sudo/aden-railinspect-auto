@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">ADEN RailInspect Auto</string>
-    <string name="title_activity_main">ADEN RailInspect Auto</string>
+    <string name="app_name">इंस्पेक्शन नोट</string>
+    <string name="title_activity_main">इंस्पेक्शन नोट</string>
     <string name="package_name">in.nr.dli.adenrailinspect</string>
     <string name="custom_url_scheme">in.nr.dli.adenrailinspect</string>
 </resources>

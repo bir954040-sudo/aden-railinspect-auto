@@ -62,12 +62,12 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
-          name: ADEN RailInspect Auto (Latest APK)
+          name: इंस्पेक्शन नोट (Latest APK)
           body: |
-            Installable Android APK for **ADEN RailInspect Auto** (Northern Railway, Delhi Division, ADEN/TKD, MTJ–OKA).
+            Installable Android APK for **इंस्पेक्शन नोट (Inspection Note)** — Northern Railway, Delhi Division, ADEN/TKD, MTJ–OKA.
             - Pre-loaded with 6,130 real asset records across all 17 Excel sheets
-            - 120 official TMS-ready deficiency templates
-            - Hindi/English voice dictation, offline IndexedDB, camera watermark, 6-color A4 PDF export
+            - 620 official TMS-ready notes (120 Core EN+HI + 500 CRIS TMS Bank)
+            - Diary Photo to AI English note scanner, Hindi/English voice dictation, IRPWM-2024 standards, offline IndexedDB, camera watermark, 6-color A4 PDF export
           files: ADEN-RailInspect-Auto.apk
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

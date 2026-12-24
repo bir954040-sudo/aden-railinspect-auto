@@ -1,6 +1,6 @@
 {
   "appId": "in.nr.dli.adenrailinspect",
-  "appName": "ADEN RailInspect Auto",
+  "appName": "इंस्पेक्शन नोट",
   "webDir": "dist",
   "bundledWebRuntime": false,
   "server": {
