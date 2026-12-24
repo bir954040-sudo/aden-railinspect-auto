@@ -120,8 +120,29 @@ export function EntryWorkbench({
   const fileRef = useRef<HTMLInputElement>(null);
   const [stampingPhoto, setStampingPhoto] = useState(false);
   const [showTplModal, setShowTplModal] = useState(false);
+  const [tplTab, setTplTab] = useState<'core120' | 'bank500'>('core120');
   const [tplSearch, setTplSearch] = useState('');
   const [tplCat, setTplCat] = useState<number>(0);
+  const [bankCat, setBankCat] = useState<string>('ALL');
+  const [bank500, setBank500] = useState<
+    { id: number; category: string; text: string; priority: PriorityLevel; actionBy: string }[]
+  >([]);
+  const [bankLoaded, setBankLoaded] = useState(false);
+
+  const openTemplatesModal = () => {
+    setShowTplModal(true);
+    if (!bankLoaded) {
+      fetch('./tms-500-notes.json')
+        .then((r) => r.json())
+        .then((data) => {
+          if (Array.isArray(data)) {
+            setBank500(data);
+            setBankLoaded(true);
+          }
+        })
+        .catch(() => {});
+    }
+  };
 
   const [gang, setGang] = useState<GangCheckState>({
     gangNo: '14',
@@ -148,6 +169,21 @@ export function EntryWorkbench({
           : true
     );
   }, [tplSearch, tplCat]);
+
+  const bankCategories = useMemo(
+    () => Array.from(new Set(bank500.map((x) => x.category))),
+    [bank500]
+  );
+
+  const filteredBank500 = useMemo(() => {
+    const q = tplSearch.trim().toLowerCase();
+    return bank500
+      .filter((x) => (bankCat === 'ALL' ? true : x.category === bankCat))
+      .filter((x) =>
+        q ? x.text.toLowerCase().includes(q) || x.category.toLowerCase().includes(q) || String(x.id) === q : true
+      )
+      .slice(0, 120);
+  }, [bank500, bankCat, tplSearch]);
 
   const inputStyle = {
     backgroundColor: 'var(--bg-surface-2)',
@@ -360,11 +396,11 @@ export function EntryWorkbench({
                 <button
                   id="open-120-templates-btn"
                   type="button"
-                  onClick={() => setShowTplModal(true)}
+                  onClick={openTemplatesModal}
                   className="px-2.5 py-1 rounded-lg text-[10.5px] font-extrabold bg-violet-700 hover:bg-violet-800 text-white flex items-center gap-1 cursor-pointer"
                 >
                   <Search className="w-3 h-3" />
-                  <span>{t.templates120}</span>
+                  <span>{lang === 'hi' ? '620 TMS नोट्स' : '620 TMS Notes'}</span>
                 </button>
                 <span
                   className={`text-[10.5px] font-mono-km font-bold px-2 py-0.5 rounded-md ${
@@ -618,7 +654,7 @@ export function EntryWorkbench({
         </div>
       )}
 
-      {/* 120 Official TMS Templates Modal */}
+      {/* 620 Official TMS Templates Modal (120 Core + 500 PDF Bank) */}
       {showTplModal && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
           <div
@@ -627,9 +663,9 @@ export function EntryWorkbench({
           >
             <div className="px-4 py-3 flex items-center justify-between border-b" style={{ borderColor: 'var(--border-color)' }}>
               <div>
-                <h3 className="text-sm font-extrabold">120 Official TMS-Ready Deficiency Templates</h3>
+                <h3 className="text-sm font-extrabold">620 Official TMS-Ready Notes (120 Core + 500 CRIS TMS Bank)</h3>
                 <p className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
-                  Tap any template to auto-fill placeholders with {location || 'selected location'}
+                  Tap any note to auto-fill placeholders with {location || 'selected location'}
                 </p>
               </div>
               <button
@@ -642,6 +678,34 @@ export function EntryWorkbench({
             </div>
 
             <div className="p-3 border-b space-y-2" style={{ borderColor: 'var(--border-subtle)' }}>
+              {/* Core 120 vs 500 PDF Bank Switch */}
+              <div className="flex gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setTplTab('core120')}
+                  className="px-3 py-1.5 rounded-lg text-xs font-extrabold cursor-pointer border"
+                  style={{
+                    backgroundColor: tplTab === 'core120' ? '#0f2952' : 'var(--bg-surface-2)',
+                    color: tplTab === 'core120' ? '#fff' : 'var(--text-main)',
+                    borderColor: tplTab === 'core120' ? '#0f2952' : 'var(--border-subtle)',
+                  }}
+                >
+                  120 Core Templates (EN+HI)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setTplTab('bank500')}
+                  className="px-3 py-1.5 rounded-lg text-xs font-extrabold cursor-pointer border"
+                  style={{
+                    backgroundColor: tplTab === 'bank500' ? '#6d28d9' : 'var(--bg-surface-2)',
+                    color: tplTab === 'bank500' ? '#fff' : 'var(--text-main)',
+                    borderColor: tplTab === 'bank500' ? '#6d28d9' : 'var(--border-subtle)',
+                  }}
+                >
+                  500 TMS Bank (PDF) {bank500.length > 0 ? `· ${bank500.length}` : ''}
+                </button>
+              </div>
+
               <div className="relative">
                 <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 opacity-50" />
                 <input
@@ -649,83 +713,162 @@ export function EntryWorkbench({
                   autoFocus
                   value={tplSearch}
                   onChange={(e) => setTplSearch(e.target.value)}
-                  placeholder="Search by keyword, Hindi hint, or template #1–120..."
+                  placeholder={tplTab === 'core120' ? 'Search #1–120, keyword, or Hindi hint...' : 'Search 500 CRIS TMS notes & closure remarks...'}
                   className="w-full pl-9 pr-3 py-2 rounded-xl border text-xs font-semibold"
                   style={inputStyle}
                 />
               </div>
-              <div className="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
-                <button
-                  type="button"
-                  onClick={() => setTplCat(0)}
-                  className="px-2.5 py-1 rounded-lg text-[10.5px] font-bold whitespace-nowrap cursor-pointer border"
-                  style={{
-                    backgroundColor: tplCat === 0 ? '#0f2952' : 'var(--bg-surface-2)',
-                    color: tplCat === 0 ? '#fff' : 'var(--text-main)',
-                    borderColor: 'var(--border-subtle)',
-                  }}
-                >
-                  All (120)
-                </button>
-                {Object.entries(TMS_CATEGORY_NAMES).map(([cid, cname]) => {
-                  const id = Number(cid);
-                  const cMeta = CATEGORY_COLORS[id];
-                  const active = tplCat === id;
-                  return (
+
+              {tplTab === 'core120' ? (
+                <div className="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+                  <button
+                    type="button"
+                    onClick={() => setTplCat(0)}
+                    className="px-2.5 py-1 rounded-lg text-[10.5px] font-bold whitespace-nowrap cursor-pointer border"
+                    style={{
+                      backgroundColor: tplCat === 0 ? '#0f2952' : 'var(--bg-surface-2)',
+                      color: tplCat === 0 ? '#fff' : 'var(--text-main)',
+                      borderColor: 'var(--border-subtle)',
+                    }}
+                  >
+                    All (120)
+                  </button>
+                  {Object.entries(TMS_CATEGORY_NAMES).map(([cid, cname]) => {
+                    const id = Number(cid);
+                    const cMeta = CATEGORY_COLORS[id];
+                    const active = tplCat === id;
+                    return (
+                      <button
+                        key={cid}
+                        type="button"
+                        onClick={() => setTplCat(id)}
+                        className="px-2.5 py-1 rounded-lg text-[10.5px] font-bold whitespace-nowrap cursor-pointer border"
+                        style={{
+                          backgroundColor: active ? cMeta.hex : 'var(--bg-surface-2)',
+                          color: active ? '#fff' : 'var(--text-main)',
+                          borderColor: active ? cMeta.hex : 'var(--border-subtle)',
+                        }}
+                      >
+                        {id}. {cname.split(' ')[0]}
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+                  <button
+                    type="button"
+                    onClick={() => setBankCat('ALL')}
+                    className="px-2.5 py-1 rounded-lg text-[10.5px] font-bold whitespace-nowrap cursor-pointer border"
+                    style={{
+                      backgroundColor: bankCat === 'ALL' ? '#6d28d9' : 'var(--bg-surface-2)',
+                      color: bankCat === 'ALL' ? '#fff' : 'var(--text-main)',
+                      borderColor: 'var(--border-subtle)',
+                    }}
+                  >
+                    All ({bank500.length})
+                  </button>
+                  {bankCategories.map((cname) => (
                     <button
-                      key={cid}
+                      key={cname}
                       type="button"
-                      onClick={() => setTplCat(id)}
+                      onClick={() => setBankCat(cname)}
                       className="px-2.5 py-1 rounded-lg text-[10.5px] font-bold whitespace-nowrap cursor-pointer border"
                       style={{
-                        backgroundColor: active ? cMeta.hex : 'var(--bg-surface-2)',
-                        color: active ? '#fff' : 'var(--text-main)',
-                        borderColor: active ? cMeta.hex : 'var(--border-subtle)',
+                        backgroundColor: bankCat === cname ? '#6d28d9' : 'var(--bg-surface-2)',
+                        color: bankCat === cname ? '#fff' : 'var(--text-main)',
+                        borderColor: bankCat === cname ? '#6d28d9' : 'var(--border-subtle)',
                       }}
                     >
-                      {id}. {cname.split(' ')[0]}
+                      {cname}
                     </button>
-                  );
-                })}
-              </div>
+                  ))}
+                </div>
+              )}
             </div>
 
             <div className="flex-1 overflow-y-auto p-3 space-y-1.5">
-              {filteredTemplates.map((tpl) => {
-                const cMeta = CATEGORY_COLORS[tpl.categoryId];
-                const pMeta = PRIORITY_META[tpl.defaultPriority];
-                return (
-                  <button
-                    key={tpl.id}
-                    type="button"
-                    onClick={() => applyTemplateToForm(tpl)}
-                    className="w-full text-left p-2.5 rounded-xl border hover:border-blue-500 transition cursor-pointer flex flex-col gap-1"
-                    style={{ backgroundColor: 'var(--bg-surface-2)', borderColor: 'var(--border-subtle)' }}
-                  >
-                    <div className="flex items-center justify-between gap-2 flex-wrap">
-                      <div className="flex items-center gap-1.5">
-                        <span
-                          className="px-1.5 py-0.5 rounded text-[9.5px] font-black text-white"
-                          style={{ backgroundColor: cMeta.hex }}
-                        >
-                          #{tpl.id}
-                        </span>
-                        <span className="text-xs font-extrabold">{tpl.topicKey}</span>
-                        <span className="text-[10.5px] opacity-70">· {tpl.hintHi}</span>
-                      </div>
-                      <span
-                        className="px-1.5 py-0.5 rounded text-[9.5px] font-bold text-white"
-                        style={{ backgroundColor: pMeta.hex }}
+              {tplTab === 'core120'
+                ? filteredTemplates.map((tpl) => {
+                    const cMeta = CATEGORY_COLORS[tpl.categoryId];
+                    const pMeta = PRIORITY_META[tpl.defaultPriority];
+                    return (
+                      <button
+                        key={tpl.id}
+                        type="button"
+                        onClick={() => applyTemplateToForm(tpl)}
+                        className="w-full text-left p-2.5 rounded-xl border hover:border-blue-500 transition cursor-pointer flex flex-col gap-1"
+                        style={{ backgroundColor: 'var(--bg-surface-2)', borderColor: 'var(--border-subtle)' }}
                       >
-                        {tpl.defaultPriority}
-                      </span>
-                    </div>
-                    <p className="text-xs leading-snug" style={{ color: 'var(--text-muted)' }}>
-                      {tpl.text}
-                    </p>
-                  </button>
-                );
-              })}
+                        <div className="flex items-center justify-between gap-2 flex-wrap">
+                          <div className="flex items-center gap-1.5">
+                            <span
+                              className="px-1.5 py-0.5 rounded text-[9.5px] font-black text-white"
+                              style={{ backgroundColor: cMeta.hex }}
+                            >
+                              #{tpl.id}
+                            </span>
+                            <span className="text-xs font-extrabold">{tpl.topicKey}</span>
+                            <span className="text-[10.5px] opacity-70">· {tpl.hintHi}</span>
+                          </div>
+                          <span
+                            className="px-1.5 py-0.5 rounded text-[9.5px] font-bold text-white"
+                            style={{ backgroundColor: pMeta.hex }}
+                          >
+                            {tpl.defaultPriority}
+                          </span>
+                        </div>
+                        <p className="text-xs leading-snug" style={{ color: 'var(--text-muted)' }}>
+                          {tpl.text}
+                        </p>
+                      </button>
+                    );
+                  })
+                : filteredBank500.map((item) => {
+                    const pMeta = PRIORITY_META[item.priority];
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => {
+                          const locClean = (location || '1498/4').replace(/^Km\s*/i, '');
+                          const filled = sanitizeTmsText(
+                            fillTemplatePlaceholders(item.text, { km: locClean, station: stationHint })
+                              .replace(/\[X\]/g, pendingAssetCode || locClean)
+                              .replace(/\[XX\]/g, pendingAssetCode || locClean)
+                              .replace(/\[Y\]/g, '16')
+                          );
+                          onObservationChange(filled);
+                          onTopicKeyChange(item.category.split(',')[0]);
+                          onCategoryChange(item.category);
+                          onPriorityChange(item.priority);
+                          onTargetDateChange(computeTargetDate(baseDate, item.priority));
+                          onActionByChange(suggestActionBy(extractKmNumeric(location), item.actionBy));
+                          setShowTplModal(false);
+                        }}
+                        className="w-full text-left p-2.5 rounded-xl border hover:border-violet-500 transition cursor-pointer flex flex-col gap-1"
+                        style={{ backgroundColor: 'var(--bg-surface-2)', borderColor: 'var(--border-subtle)' }}
+                      >
+                        <div className="flex items-center justify-between gap-2 flex-wrap">
+                          <div className="flex items-center gap-1.5">
+                            <span className="px-1.5 py-0.5 rounded text-[9.5px] font-black text-white bg-violet-700">
+                              TMS #{String(item.id).padStart(3, '0')}
+                            </span>
+                            <span className="text-[11px] font-extrabold">{item.category}</span>
+                          </div>
+                          <span
+                            className="px-1.5 py-0.5 rounded text-[9.5px] font-bold text-white"
+                            style={{ backgroundColor: pMeta.hex }}
+                          >
+                            {item.priority}
+                          </span>
+                        </div>
+                        <p className="text-xs leading-snug" style={{ color: 'var(--text-muted)' }}>
+                          {item.text}
+                        </p>
+                      </button>
+                    );
+                  })}
             </div>
           </div>
         </div>
