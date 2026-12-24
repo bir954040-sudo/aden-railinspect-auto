@@ -79,6 +79,19 @@ export interface InspectionHeader {
   section: string;
   weather: string;
   vehicleOrTrain: string;
+  railTemp?: string;
+  trolleyPermit?: string;
+  cautionOrderNo?: string;
+  trainNo?: string;
+  locoNo?: string;
+  lpName?: string;
+  alpName?: string;
+  guardName?: string;
+  mps?: string;
+  overallRiding?: 'Excellent' | 'Satisfactory' | 'Needs Attention';
+  seasonMode?: 'General' | 'Hot Weather' | 'Monsoon' | 'Cold Weather';
+  complianceDays?: string;
+  appreciationNote?: string;
 }
 
 export interface PointPhoto {

@@ -267,7 +267,7 @@ Carefully read ALL handwritten text (it may be in English, Hindi Devanagari, Hin
 
 Tasks:
 1. Transcribe the handwritten diary page faithfully into "rawText".
-2. Rewrite every inspection observation into crisp, formal, IRPWM-compliant, TMS-safe OFFICIAL ENGLISH (max 220 characters per point, zero emojis, zero markdown).
+2. Rewrite every inspection observation into crisp, formal, IRPWM-2024 compliant, TMS-safe OFFICIAL ENGLISH (max 220 characters per point, zero emojis, zero markdown). Apply exact tolerances when mentioned: Gauge 1676 mm (-3/+6 mm), LWR/160 kmph ballast shoulder 500x150 mm, P&C check rail 41-45 mm, switch toe 0 mm, CMS crossing wear max 10 mm, LC check rail 51-57 mm, W/L board 600 m, Bridge guard rail 250±50 mm, P.Way stacking SOD min 1905 mm, OMS peak >0.15g/>0.20g, Dust Blowing / pumping sleepers, W-beam crash barrier fencing breach, T/409 retro-reflective TSR boards.
 3. Expand abbreviations, fix grammar/spelling, infer the exact Line ("UP", "DN", "3RD", "4TH", or "LOOP"), extract exact Location (e.g. "Km 1498/4", "Point No. BVH/101B", "Bridge No. 1502/2DN", "LC No. 571"), detect stretches ("isRange": true + "locationEnd"), assign Priority ("Safety", "Urgent", or "Normal"), Action By ("SSE/P.Way/PWL", "SSE/P.Way/FDB", "SSE/P.Way/TKD", "JE/P.Way", "Joint with S&T", "Inform TRD", "SSE/Bridge", or "SSE/Works"), and pick a concise category from: ${sampleCategories}.
 4. Include a 1-sentence "summary" of the diary note.
 

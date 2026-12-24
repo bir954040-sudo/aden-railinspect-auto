@@ -234,8 +234,24 @@ export function PreviewExportModal({
                   </div>
                 )}
 
+                {/* Official Compliance Directive */}
+                <div className="text-[11px] bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-slate-800 space-y-1">
+                  {header.appreciationNote && (
+                    <div>
+                      <strong>Appreciation / Action Remark:</strong> {header.appreciationNote}
+                    </div>
+                  )}
+                  <div>
+                    <strong>Compliance Directive:</strong> Compliance report of all above observations shall be submitted within{' '}
+                    <strong>{header.complianceDays || '07'} days</strong> on the TMS portal and to the undersigned office.
+                  </div>
+                  <div className="text-[10px] text-slate-600">
+                    <strong>C/-</strong> 1. Sr. DEN / DEN (Delhi Division) for kind information. · 2. Concerned SSE/P.Way & JE/P.Way for compliance.
+                  </div>
+                </div>
+
                 {/* Signature Blocks */}
-                <div className="pt-8 grid grid-cols-2 gap-8 text-center text-xs">
+                <div className="pt-6 grid grid-cols-2 gap-8 text-center text-xs">
                   <div>
                     <div className="border-t border-slate-400 pt-1.5 font-bold">
                       {header.sseName || 'SSE / P.Way'}

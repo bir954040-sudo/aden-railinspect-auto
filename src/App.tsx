@@ -10,6 +10,7 @@ import { LineTabs } from './components/LineTabs';
 import { PointsList } from './components/PointsList';
 import { PreviewExportModal } from './components/PreviewExportModal';
 import { SetupDrawer } from './components/SetupDrawer';
+import { StandardsModal } from './components/StandardsModal';
 import { VoiceFab } from './components/VoiceFab';
 import { LINE_MAP, MODULE_MAP } from './data/constants';
 import { TEMPLATE_BY_ID } from './data/tmsDeficiencies';
@@ -72,6 +73,9 @@ function makeDefaultHeader(): InspectionHeader {
     section: 'MTJ-OKA (Km 1479-1518)',
     weather: 'Clear',
     vehicleOrTrain: 'Push Trolley',
+    overallRiding: 'Satisfactory',
+    seasonMode: 'General',
+    complianceDays: '07',
   };
 }
 
@@ -244,6 +248,7 @@ export function App() {
 
   // Modals & toast
   const [showDiaryModal, setShowDiaryModal] = useState(false);
+  const [showStandardsModal, setShowStandardsModal] = useState(false);
   const [showExcelModal, setShowExcelModal] = useState(false);
   const [showHistoryModal, setShowHistoryModal] = useState(false);
   const [showExportModal, setShowExportModal] = useState(false);
@@ -737,6 +742,7 @@ export function App() {
           theme={theme}
           onAutoFill={handleAutoFill}
           onOpenDiary={() => setShowDiaryModal(true)}
+          onOpenStandards={() => setShowStandardsModal(true)}
           pendingPrevious={pendingPrevious}
           onCarryForward={handleCarryForward}
           onCarryForwardAll={handleCarryForwardAll}
@@ -834,6 +840,40 @@ export function App() {
           onImportPoints={handleImportDiaryPoints}
           onClose={() => setShowDiaryModal(false)}
           onNotify={notify}
+        />
+      )}
+
+      {showStandardsModal && (
+        <StandardsModal
+          lang={lang}
+          onSelectLocation={(loc) => {
+            setLocation(loc);
+            notify(`Selected ${loc}`);
+          }}
+          onInjectChecklist={(summaryText, topic) => {
+            const newPt: InspectionPoint = {
+              id: `fpchk-${Date.now()}`,
+              line: activeLine,
+              srNo: (allLines[activeLine]?.length || 0) + 1,
+              category: 'Gang, Patrolling, Footplate & Rear Window',
+              topicKey: topic,
+              location: `${header.fromStation}–${header.toStation}`,
+              observation: sanitizeTmsText(summaryText),
+              priority: summaryText.includes('Deficiencies noted') ? 'Safety' : 'Normal',
+              targetDate: computeTargetDate(header.date, summaryText.includes('Deficiencies noted') ? 'Safety' : 'Normal'),
+              actionBy: header.sseName || 'SSE/P.Way/TKD',
+              status: 'Pending',
+              photos: [],
+              createdAt: new Date().toISOString(),
+              sourceModule: header.inspectionType,
+            };
+            setAllLines((prev) => ({
+              ...prev,
+              [activeLine]: renumber([...(prev[activeLine] || []), newPt]),
+            }));
+            notify(`Added ${topic} summary to ${LINE_MAP[activeLine].shortLabel}!`);
+          }}
+          onClose={() => setShowStandardsModal(false)}
         />
       )}
 

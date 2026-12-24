@@ -81,13 +81,30 @@ export function exportInspectionPdf(params: {
     doc.text(`Date: ${header.date} (${header.time})`, pageW - 14, 39.5, { align: 'right' });
 
     doc.setFont('helvetica', 'normal');
-    doc.setFontSize(8);
+    doc.setFontSize(7.6);
     doc.setTextColor(51, 65, 85);
     doc.text(
       `Section: ${header.section} (${header.fromStation} to ${header.toStation})   |   Km Range: ${header.kmFrom} - ${header.kmTo}   |   Staff: ${[header.sseName, header.jeName, header.trolleyman].filter(Boolean).join(', ')}`,
       13,
-      47
+      46.2
     );
+
+    const extraMeta = [
+      header.seasonMode && header.seasonMode !== 'General' ? `Season: ${header.seasonMode}` : '',
+      header.railTemp ? `Rail Temp: ${header.railTemp}` : '',
+      header.trolleyPermit ? `Permit: ${header.trolleyPermit}` : '',
+      header.trainNo ? `Train/Loco: ${header.trainNo}` : '',
+      header.cautionOrderNo ? `T/409: ${header.cautionOrderNo}` : '',
+      header.lpName ? `LP: ${header.lpName}` : '',
+      header.mps ? `MPS: ${header.mps}` : '',
+      header.overallRiding ? `Riding: ${header.overallRiding}` : '',
+    ].filter(Boolean).join('  |  ');
+
+    if (extraMeta) {
+      doc.setFontSize(7);
+      doc.setTextColor(15, 41, 82);
+      doc.text(extraMeta, 13, 50.1);
+    }
 
     // Quick KPI Pill Row
     const safetyCnt = pts.filter((p) => p.priority === 'Safety').length;
@@ -226,12 +243,28 @@ export function exportInspectionPdf(params: {
       });
     }
 
-    // Signature block at bottom
-    if (curY > pageH - 36) {
+    // Official Compliance Directive + Appreciation + Copy To (from ADEN/TKD model formats)
+    const compDays = header.complianceDays || '07';
+    if (curY > pageH - 48) {
       doc.addPage();
-      curY = 25;
+      curY = 20;
     }
-    const sigY = Math.max(curY + 8, pageH - 34);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(7.4);
+    doc.setTextColor(15, 23, 42);
+    if (header.appreciationNote) {
+      doc.text(`Appreciation / Action Remark: ${sanitizeTmsText(header.appreciationNote)}`, 12, curY + 3);
+      curY += 5.5;
+    }
+    doc.text(
+      `Compliance Directive: Compliance report of all above observations shall be submitted within ${compDays} days on TMS portal and to the undersigned office.`,
+      12,
+      curY + 3
+    );
+    curY += 7;
+
+    // Signature block at bottom
+    const sigY = Math.max(curY + 8, pageH - 36);
     doc.setDrawColor(148, 163, 184);
     doc.setLineWidth(0.3);
     doc.line(12, sigY, 72, sigY);
@@ -244,10 +277,15 @@ export function exportInspectionPdf(params: {
     doc.text(header.official || 'ADEN / TKD', pageW - 42, sigY + 4.5, { align: 'center' });
 
     doc.setFont('helvetica', 'normal');
-    doc.setFontSize(7.2);
+    doc.setFontSize(7);
     doc.setTextColor(71, 85, 105);
     doc.text('Acknowledged for Compliance & TMS Entry', 42, sigY + 8.5, { align: 'center' });
     doc.text('Northern Railway · Delhi Division', pageW - 42, sigY + 8.5, { align: 'center' });
+    doc.text(
+      'C/- 1. Sr. DEN / DEN (Delhi Division) for kind information.   2. Concerned SSE/P.Way & JE/P.Way for compliance.',
+      12,
+      sigY + 14
+    );
   });
 
   // Footer page numbers on all pages

@@ -101,7 +101,9 @@ export const STATIONS = [
   { code: 'FDB', name: 'Faridabad', km: 1503 },
   { code: 'FDN', name: 'Faridabad New Town', km: 1507 },
   { code: 'TKD', name: 'Tuglakabad', km: 1512 },
-  { code: 'TKDC', name: 'TKD Cabin / Okhla', km: 1518 },
+  { code: 'TKDC', name: 'TKD Cabin', km: 1518 },
+  { code: 'OKA', name: 'Okhla', km: 1528 },
+  { code: 'JNC', name: 'Junction Cabin (NZM Outer)', km: 1531 },
 ];
 
 export interface InspectionModuleConfig {

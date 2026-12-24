@@ -228,6 +228,16 @@ export function formatWhatsAppNote(
   blocks.push(`Office of ${header.official} | Insp. Note: ${header.noteRef}`);
   blocks.push(`Date: ${header.date} ${header.time} | Section: ${header.fromStation}-${header.toStation} (Km ${header.kmFrom}-${header.kmTo})`);
   blocks.push(`Accompanied by: ${[header.sseName, header.jeName].filter(Boolean).join(', ')}`);
+  const extra = [
+    header.seasonMode && header.seasonMode !== 'General' ? `Season: ${header.seasonMode}` : '',
+    header.railTemp ? `Rail Temp: ${header.railTemp}` : '',
+    header.trolleyPermit ? `Permit: ${header.trolleyPermit}` : '',
+    header.trainNo ? `Train/Loco: ${header.trainNo}` : '',
+    header.cautionOrderNo ? `T/409: ${header.cautionOrderNo}` : '',
+    header.mps ? `MPS: ${header.mps}` : '',
+    header.overallRiding ? `Riding: ${header.overallRiding}` : '',
+  ].filter(Boolean).join(' | ');
+  if (extra) blocks.push(extra);
   blocks.push('--------------------------------');
 
   for (const lk of linesToInclude) {
@@ -240,6 +250,12 @@ export function formatWhatsAppNote(
       blocks.push(`${pt.srNo}. (${loc}) ${sanitizeTmsText(pt.observation)} [${pt.priority} | ${pt.actionBy} | Due: ${pt.targetDate}]`);
     }
   }
+
+  blocks.push('');
+  blocks.push('--------------------------------');
+  if (header.appreciationNote) blocks.push(`Remark: ${sanitizeTmsText(header.appreciationNote)}`);
+  blocks.push(`Compliance report of above points to be submitted within ${header.complianceDays || '07'} days on TMS portal.`);
+  blocks.push('C/- 1. Sr. DEN/DEN (DLI) for info  2. SSE/JE P.Way for compliance');
 
   return blocks.join('\n');
 }

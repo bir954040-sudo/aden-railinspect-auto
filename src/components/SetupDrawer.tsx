@@ -1,6 +1,7 @@
 import {
   AlertTriangle,
   ArrowRight,
+  BookOpen,
   ChevronDown,
   ChevronUp,
   FileScan,
@@ -29,6 +30,7 @@ interface SetupDrawerProps {
   theme: ThemeMode;
   onAutoFill: () => void;
   onOpenDiary: () => void;
+  onOpenStandards: () => void;
   pendingPrevious: InspectionPoint[];
   onCarryForward: (pt: InspectionPoint) => void;
   onCarryForwardAll: () => void;
@@ -42,6 +44,7 @@ export function SetupDrawer({
   theme,
   onAutoFill,
   onOpenDiary,
+  onOpenStandards,
   pendingPrevious,
   onCarryForward,
   onCarryForwardAll,
@@ -132,6 +135,21 @@ export function SetupDrawer({
               <Users className="w-3.5 h-3.5" />
               <span>{lang === 'hi' ? 'सेक्शन/स्टाफ' : 'Section & Staff'}</span>
               {expanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+            </button>
+
+            <button
+              id="open-standards-btn"
+              type="button"
+              onClick={onOpenStandards}
+              className="px-3 py-2 rounded-xl text-xs font-bold border transition cursor-pointer flex items-center gap-1.5"
+              style={{
+                backgroundColor: theme === 'night' ? '#172554' : '#eff6ff',
+                color: theme === 'night' ? '#93c5fd' : '#1d4ed8',
+                borderColor: theme === 'night' ? '#1d4ed8' : '#93c5fd',
+              }}
+            >
+              <BookOpen className="w-3.5 h-3.5" />
+              <span>{lang === 'hi' ? 'IRPWM मानक' : 'IRPWM Guide'}</span>
             </button>
 
             <button
@@ -347,6 +365,120 @@ export function SetupDrawer({
                 value={header.noteRef}
                 onChange={(e) => onChangeHeader({ noteRef: e.target.value })}
                 className="w-full px-2.5 py-1.5 rounded-lg border text-xs font-mono-km font-semibold"
+                style={inputStyle}
+              />
+            </label>
+            <label className="text-[11px] font-bold space-y-1">
+              <span style={{ color: 'var(--text-muted)' }}>Season / Weather</span>
+              <select
+                value={header.seasonMode || 'General'}
+                onChange={(e) => onChangeHeader({ seasonMode: e.target.value as InspectionHeader['seasonMode'] })}
+                className="w-full px-2.5 py-1.5 rounded-lg border text-xs font-semibold"
+                style={inputStyle}
+              >
+                <option value="General">General</option>
+                <option value="Hot Weather">Hot Weather (11-17h)</option>
+                <option value="Monsoon">Monsoon (Jul-Sep)</option>
+                <option value="Cold Weather">Cold Weather (Dec-Feb)</option>
+              </select>
+            </label>
+            <label className="text-[11px] font-bold space-y-1">
+              <span style={{ color: 'var(--text-muted)' }}>Rail Temp tₚ (°C)</span>
+              <input
+                type="text"
+                value={header.railTemp || ''}
+                onChange={(e) => onChangeHeader({ railTemp: e.target.value })}
+                placeholder="e.g. 32°C"
+                className="w-full px-2.5 py-1.5 rounded-lg border text-xs font-mono-km font-semibold"
+                style={inputStyle}
+              />
+            </label>
+            <label className="text-[11px] font-bold space-y-1">
+              <span style={{ color: 'var(--text-muted)' }}>Trolley Permit (T/1518)</span>
+              <input
+                type="text"
+                value={header.trolleyPermit || ''}
+                onChange={(e) => onChangeHeader({ trolleyPermit: e.target.value })}
+                placeholder="Permit / Block No."
+                className="w-full px-2.5 py-1.5 rounded-lg border text-xs font-mono-km font-semibold"
+                style={inputStyle}
+              />
+            </label>
+            <label className="text-[11px] font-bold space-y-1">
+              <span style={{ color: 'var(--text-muted)' }}>Caution Order (T/409)</span>
+              <input
+                type="text"
+                value={header.cautionOrderNo || ''}
+                onChange={(e) => onChangeHeader({ cautionOrderNo: e.target.value })}
+                placeholder="T/409 No."
+                className="w-full px-2.5 py-1.5 rounded-lg border text-xs font-mono-km font-semibold"
+                style={inputStyle}
+              />
+            </label>
+            <label className="text-[11px] font-bold space-y-1">
+              <span style={{ color: 'var(--text-muted)' }}>Train / Loco / Car No.</span>
+              <input
+                type="text"
+                value={header.trainNo || ''}
+                onChange={(e) => onChangeHeader({ trainNo: e.target.value })}
+                placeholder="12002 / WAP-7"
+                className="w-full px-2.5 py-1.5 rounded-lg border text-xs font-mono-km font-semibold"
+                style={inputStyle}
+              />
+            </label>
+            <label className="text-[11px] font-bold space-y-1">
+              <span style={{ color: 'var(--text-muted)' }}>MPS / Speed (kmph)</span>
+              <input
+                type="text"
+                value={header.mps || ''}
+                onChange={(e) => onChangeHeader({ mps: e.target.value })}
+                placeholder="110-130 kmph"
+                className="w-full px-2.5 py-1.5 rounded-lg border text-xs font-mono-km font-semibold"
+                style={inputStyle}
+              />
+            </label>
+            <label className="text-[11px] font-bold space-y-1">
+              <span style={{ color: 'var(--text-muted)' }}>LP / ALP Name</span>
+              <input
+                type="text"
+                value={header.lpName || ''}
+                onChange={(e) => onChangeHeader({ lpName: e.target.value })}
+                placeholder="LP Name (HQ)"
+                className="w-full px-2.5 py-1.5 rounded-lg border text-xs font-semibold"
+                style={inputStyle}
+              />
+            </label>
+            <label className="text-[11px] font-bold space-y-1">
+              <span style={{ color: 'var(--text-muted)' }}>Riding Quality</span>
+              <select
+                value={header.overallRiding || 'Satisfactory'}
+                onChange={(e) => onChangeHeader({ overallRiding: e.target.value as InspectionHeader['overallRiding'] })}
+                className="w-full px-2.5 py-1.5 rounded-lg border text-xs font-semibold"
+                style={inputStyle}
+              >
+                <option value="Excellent">Excellent</option>
+                <option value="Satisfactory">Satisfactory</option>
+                <option value="Needs Attention">Needs Attention</option>
+              </select>
+            </label>
+            <label className="text-[11px] font-bold space-y-1">
+              <span style={{ color: 'var(--text-muted)' }}>Compliance (Days)</span>
+              <input
+                type="text"
+                value={header.complianceDays || '07'}
+                onChange={(e) => onChangeHeader({ complianceDays: e.target.value })}
+                className="w-full px-2.5 py-1.5 rounded-lg border text-xs font-mono-km font-semibold"
+                style={inputStyle}
+              />
+            </label>
+            <label className="text-[11px] font-bold space-y-1 col-span-2 sm:col-span-3">
+              <span style={{ color: 'var(--text-muted)' }}>Appreciation / Counseling / D&AR Remark (Optional)</span>
+              <input
+                type="text"
+                value={header.appreciationNote || ''}
+                onChange={(e) => onChangeHeader({ appreciationNote: e.target.value })}
+                placeholder="e.g. Patrolman/Gateman found alert; recommended for appreciation OR explanation called."
+                className="w-full px-2.5 py-1.5 rounded-lg border text-xs font-semibold"
                 style={inputStyle}
               />
             </label>
