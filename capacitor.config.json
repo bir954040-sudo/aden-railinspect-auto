@@ -1,0 +1,13 @@
+{
+  "appId": "in.nr.dli.adenrailinspect",
+  "appName": "ADEN RailInspect Auto",
+  "webDir": "dist",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#0f2952"
+  }
+}
