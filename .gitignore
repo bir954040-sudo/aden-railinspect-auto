@@ -10,5 +10,9 @@ android/local.properties
 android/captures
 *.apk
 *.aab
+*.exe
 *.keystore
 *.jks
+desktop/node_modules
+desktop/app
+desktop/release

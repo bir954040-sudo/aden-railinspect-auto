@@ -1,0 +1,82 @@
+name: Build Windows Desktop App (.exe)
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'src/**'
+      - 'public/**'
+      - 'desktop/**'
+      - 'index.html'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'vite.config.ts'
+      - '.github/workflows/build-desktop.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install web dependencies & build dist
+        run: |
+          npm ci
+          npm run build
+
+      - name: Copy built web app into desktop/app
+        shell: pwsh
+        run: |
+          if (Test-Path "desktop/app") { Remove-Item -Recurse -Force "desktop/app" }
+          Copy-Item -Recurse -Force "dist" "desktop/app"
+
+      - name: Install Electron & electron-builder
+        working-directory: desktop
+        run: npm install --no-audit --no-fund
+
+      - name: Build Windows Portable & Setup EXE
+        working-directory: desktop
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: npx electron-builder --win --x64 --publish never
+
+      - name: Verify EXE outputs
+        shell: pwsh
+        run: Get-ChildItem desktop/release/*.exe | Select-Object Name, Length
+
+      - name: Upload Windows EXE Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: Inspection-Note-Windows-EXE
+          path: |
+            desktop/release/Inspection-Note-Portable.exe
+            desktop/release/Inspection-Note-Setup.exe
+
+      - name: Publish Windows Desktop Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: desktop
+          name: इंस्पेक्शन नोट (Windows Desktop EXE)
+          body: |
+            Standalone Windows Desktop App for **इंस्पेक्शन नोट (Inspection Note)** — Northern Railway, Delhi Division, ADEN/TKD.
+
+            - **`Inspection-Note-Portable.exe`** — No install needed! Download, double-click, and run 100% offline.
+            - **`Inspection-Note-Setup.exe`** — Standard Windows installer with Desktop & Start Menu shortcuts.
+
+            Includes all 6,130 real TKD Excel asset records (17 sheets), 620 official TMS-ready notes (120 Core EN+HI + 500 CRIS TMS Bank), Diary Photo → AI English Note Scanner, IRPWM-2024 Standards, Voice Dictation, and 6-Color A4 PDF Export.
+          files: |
+            desktop/release/Inspection-Note-Portable.exe
+            desktop/release/Inspection-Note-Setup.exe
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -1,0 +1,52 @@
+{
+  "name": "inspection-note-desktop",
+  "version": "1.0.0",
+  "description": "इंस्पेक्शन नोट (Inspection Note) — Indian Railways P-Way Inspection Desktop App (ADEN/TKD, Delhi Division, Northern Railway)",
+  "author": "ADEN/TKD, Delhi Division, Northern Railway",
+  "main": "main.cjs",
+  "scripts": {
+    "dist:win": "electron-builder --win --x64"
+  },
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "in.nr.dli.inspectionnote.desktop",
+    "productName": "Inspection Note",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.cjs",
+      "app/**/*",
+      "build/icon.png",
+      "package.json"
+    ],
+    "win": {
+      "icon": "build/icon.png",
+      "target": [
+        {
+          "target": "portable",
+          "arch": ["x64"]
+        },
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        }
+      ]
+    },
+    "portable": {
+      "artifactName": "Inspection-Note-Portable.exe"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Inspection Note",
+      "artifactName": "Inspection-Note-Setup.exe"
+    }
+  }
+}
